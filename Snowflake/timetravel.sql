@@ -1,0 +1,5 @@
+select * from SOURCE_EMPLOYEE;
+
+DROP table SOURCE_EMPLOYEE;
+
+undrop table SOURCE_EMPLOYEE;

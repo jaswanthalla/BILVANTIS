@@ -1,0 +1,55 @@
+-- Create Database
+CREATE DATABASE SECURITY_DB;
+
+-- Create Schema
+CREATE SCHEMA SECURITY_DB.HR;
+
+-- Create Employee Table
+CREATE TABLE SECURITY_DB.HR.EMPLOYEE (
+    EMP_ID NUMBER,
+    EMP_NAME VARCHAR(100),
+    EMAIL VARCHAR(100),
+    SALARY NUMBER
+);
+
+-- Insert Sample Data
+INSERT INTO SECURITY_DB.HR.EMPLOYEE
+VALUES
+    (101, 'John',  'john@gmail.com', 75000),
+    (102, 'David', 'david@gmail.com', 85000),
+    (103, 'Smith', 'smith@gmail.com', 95000);
+
+-- Verify Data
+SELECT * 
+FROM SECURITY_DB.HR.EMPLOYEE;
+
+-- Create Masking Policy
+CREATE OR REPLACE MASKING POLICY EMAIL_MASK
+AS (VAL VARCHAR)
+RETURNS VARCHAR ->
+    CASE
+        WHEN CURRENT_ROLE() IN ('HR_ROLE')
+            THEN VAL
+        ELSE 'XXXXXX'
+    END;
+
+-- Apply Masking Policy to EMAIL Column
+ALTER TABLE SECURITY_DB.HR.EMPLOYEE
+MODIFY COLUMN EMAIL
+SET MASKING POLICY EMAIL_MASK;
+
+-- Test Masking Policy
+SELECT *
+FROM SECURITY_DB.HR.EMPLOYEE;
+
+-- View Masking Policy Details
+DESCRIBE MASKING POLICY EMAIL_MASK;
+
+-- Remove Masking Policy
+ALTER TABLE SECURITY_DB.HR.EMPLOYEE
+MODIFY COLUMN EMAIL
+UNSET MASKING POLICY;
+
+-- Verify Data After Removing Masking Policy
+SELECT *
+FROM SECURITY_DB.HR.EMPLOYEE;
