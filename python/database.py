@@ -18,5 +18,5 @@ for row in cursor.fetchall():
 # Close the cursor
 cursor.close()
 
-# Close the database connection
+# Close the database connection.
 conn.close()
