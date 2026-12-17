@@ -1,0 +1,7 @@
+-RTO Recovery time objective("How fast do I need to recover?")
+Definition:
+The maximum amount of time your system can be unavailable after a failure.
+
+-RPO recovery point objective("How much data can I afford to lose?")
+Definition:
+The maximum amount of data loss your business can tolerate.
