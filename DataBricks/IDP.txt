@@ -1,0 +1,1141 @@
+09-12-2026
+
+Active-passive versus active-active topologies
+
+-RTO Recovery time objective("How fast do I need to recover?")
+Definition:
+The maximum amount of time your system can be unavailable after a failure.
+
+-RPO Recovery point objective("How much data can I afford to lose?")
+Definition:
+The maximum amount of data loss your business can tolerate.
+
+How Databricks Helps Achieve Low RTO and RPO
+For RPO
+-Delta Lake transaction logs
+-Cross-region replication
+-Managed storage backups
+-Unity Catalog metadata backups
+For RTO
+-Secondary Databricks workspace
+-Infrastructure as Code (Terraform)
+-Automated job deployment
+-Disaster recovery runbooks
+
+Active-Passive	       	Active-Active
+
+One active region	Multiple active regions
+Lower cost		Higher cost
+Simpler			More complex
+Some downtime 		Minimal downtime
+Higher RTO		Lower RTO
+
+--------------------------------------------------------------------
+
+Backup versus disaster recovery
+
+Backup is the process of creating copies of data so it can be restored after accidental deletion, corruption, or modification.
+
+Disaster Recovery is the process of restoring an entire Databricks environment, including workspaces, data, jobs, and configurations, after a major outage such as a region or workspace failure.
+
+Backup
+- Creates a copy of data for recovery.
+- Protects against accidental deletion or corruption.
+- Focuses on data recovery.
+- Used when a table, file, or data is lost.
+- Examples:
+  - Delta Time Travel
+  - Storage backups
+  - Delta transaction logs
+- Lower cost.
+- Simpler to implement.
+- Does not restore the entire Databricks environment.
+
+Disaster Recovery (DR)
+- Restores the entire platform after a major failure.
+- Protects against workspace, region, or cloud outages.
+- Focuses on business continuity.
+- Used when the whole environment becomes unavailable.
+- Examples:
+  - Active-Passive architecture
+  - Active-Active architecture
+  - Secondary Databricks workspace
+  - Cross-region replication
+- Higher cost.
+- More complex to implement.
+- Restores data, jobs, pipelines, catalogs, and permissions.
+
+--------------------------------------------------------
+
+RPO and RTO, defined
+
+RTO measures how quickly a Databricks environment must be restored after a failure, while RPO measures the maximum amount of data loss that is acceptable after a failure.
+
+RTO (Recovery Time Objective)
+
+- Defines how quickly a Databricks environment must recover after a failure.
+- Measures the maximum acceptable downtime.
+- Answers the question: "How fast do I need to recover?"
+- Lower RTO means faster recovery and higher availability.
+
+Example
+- Workspace fails at 10:00 AM.
+- Business requires recovery by 10:30 AM.
+- RTO = 30 minutes.
+
+RPO (Recovery Point Objective)
+
+- Defines the maximum amount of data loss that can be tolerated.
+- Measures how much recent data can be lost during a failure.
+- Answers the question: "How much data can I afford to lose?"
+- Lower RPO means less data loss.
+
+Example
+- Last successful replication occurred at 9:55 AM.
+- Failure occurs at 10:00 AM.
+- RPO = 5 minutes.
+
+-------------------------------------------------------
+
+What a Delta deep clone is
+
+Delta Deep Clone
+
+- Creates a complete and independent copy of a Delta table.
+- Copies both the table data and metadata to a new location.
+- Changes made to the cloned table do not affect the original table.
+- Useful for backups, disaster recovery, testing, and migration.
+- Takes more storage because all data files are copied.
+- Can be used to create a recovery copy of important tables.
+
+Deep Clone = Full Copy of Data + Metadata
+
+Practical Example of Delta Deep Clone
+
+-Take a source table
+-Creating a clone using
+CREATE TABLE table_name
+DEEP CLONE source_table;
+-Selecting the data in cloned_table
+
+------------------------------------------
+
+What needs recovering: data, workspace objects, identities
+
+During a disaster or major failure, recovering only the data is not enough. Databricks recovery usually involves three areas:
+
+1. Data
+
+- The actual business data stored in Databricks.
+- Includes:
+  - Delta tables
+  - Files in cloud storage (ADLS, S3, GCS)
+  - Streaming checkpoints
+- Needed because data may be deleted, corrupted, or lost.
+- Recovery methods:
+  - Delta Time Travel
+  - Deep Clone
+  - Backups
+  - Cross-region replication
+
+2. Workspace Objects
+
+- The work created inside Databricks.
+- Includes:
+  - Notebooks
+  - Jobs
+  - DLT Pipelines
+  - Dashboards
+  - SQL Queries
+- Needed because these contain the logic that processes data.
+- Even if data exists, the business cannot run without these objects.
+- Recovery methods:
+  - Git integration
+  - Workspace exports
+  - Terraform deployments
+
+3. Identities
+
+- The users and permissions that access Databricks.
+- Includes:
+  - Users
+  - Groups
+  - Service Principals
+  - Permissions
+- Needed because people and applications must be able to access resources after recovery.
+- Recovery methods:
+  - Unity Catalog permissions
+  - SCIM provisioning
+  - Microsoft Entra ID / Okta synchronization
+
+----------------------------------------------------------------------------------------------
+
+Name the storage service per cloud: S3, ADLS Gen2, GCS
+
+Databricks stores table and file data in the cloud storage service provided by the cloud platform you are using.
+
+AWS → Amazon S3
+
+- Storage service: Amazon S3 (Simple Storage Service)
+- Organized using:
+  - Buckets
+  - Folders (prefixes)
+  - Files (objects)
+- URI format:
+
+```text
+
+s3://bucket/path
+
+```
+
+Azure → ADLS Gen2
+
+- Storage service: Azure Data Lake Storage Gen2
+- Organized using:
+  - Storage Account
+  - Container
+  - Path
+- Requires Hierarchical Namespace to be enabled.
+- URI format:
+
+```text
+
+abfss://container@account.dfs.core.windows.net/path
+
+```
+
+Google Cloud → GCS
+
+- Storage service: Google Cloud Storage (GCS)
+- Organized using:
+  - Buckets
+  - Objects
+- URI format:
+
+```text
+
+gs://bucket/path
+
+```
+
+# Credential Used By Each Cloud
+
+AWS
+- Uses IAM Roles
+- Databricks assumes the IAM Role to access S3
+
+Databricks → IAM Role → S3
+---
+Azure
+- Uses Azure Databricks Access Connector
+- Access Connector contains a Managed Identity
+
+Databricks → Managed Identity → ADLS Gen2
+---
+Google Cloud
+- Uses Service Accounts
+
+Databricks → Service Account → GCS
+
+10-12-2026
+
+Object storage as the data lake layer under Databricks
+
+Databricks does not store your actual data. It provides the compute resources (clusters, SQL warehouses, and serverless compute) that process the data. The data itself is stored in cloud object storage such as Amazon S3, Azure Data Lake Storage (ADLS Gen2), or Google Cloud Storage (GCS).
+This separation of compute and storage is a key principle of the Lakehouse architecture.
+Databricks separates compute from storage. Data is stored in cloud object storage such as S3, ADLS Gen2, or GCS, while clusters and SQL warehouses process the data. Object storage is durable, scalable, and cost-effective but differs from a traditional filesystem because it lacks fast renames and in-place updates. Delta Lake solves these challenges using a transaction log, while features like OPTIMIZE and Optimized Writes help reduce the small-file problem and improve performance.
+
+1. COMPUTE AND STORAGE ARE SEPARATE
+
+Databricks Compute:
+- Clusters
+- SQL Warehouses
+- Serverless Compute
+
+Object Storage:
+- Stores Delta tables
+- Stores Parquet files
+- Stores CSV and JSON files
+- Stores streaming checkpoints
+
+Compute can be started and stopped whenever needed, but the data remains safely stored in object storage.
+
+2. WHAT IS OBJECT STORAGE?
+
+Object storage stores data as objects.
+
+Each object contains:
+- A unique key (name/path)
+- The actual data (file content)
+
+3. OBJECT STORAGE IS NOT A TRADITIONAL FILESYSTEM
+
+In Amazon S3 and Google Cloud Storage:
+
+sales/
+sales/2026/
+sales/2026/data.parquet
+
+These are not real folders.
+
+They are simply object keys with common prefixes.
+
+Only ADLS Gen2 supports real directories when Hierarchical Namespace (HNS) is enabled.
+
+Best practice:
+Write code as if there are no real directories so it works across all cloud providers.
+
+OBJECT STORAGE AS THE DATA LAKE LAYER IN DATABRICKS - KEY POINTS
+1. Databricks does not store data; data is stored in cloud object storage such as S3, ADLS Gen2, or GCS.
+2. Compute (Clusters, SQL Warehouses, Serverless Compute) and Storage are separate.
+3. Object storage stores data as Objects = Key + Data.
+4. S3 and GCS do not have real folders; folders are only key prefixes.
+5. ADLS Gen2 supports real directories through Hierarchical Namespace (HNS).
+6. Rename operations are expensive because they require Copy + Delete operations.
+7. Object storage does not support in-place updates or appends; files must be rewritten.
+8. Delta Lake uses the _delta_log transaction log to track data changes instead of modifying files directly.
+9. Listing files requires API calls, which increases latency and cost.
+10. Many small files reduce performance by increasing requests, metadata, and Spark tasks.
+11. Object storage has higher latency than local disks because data is accessed over HTTPS.
+12. Databricks performs better with fewer large files than many small files.
+13. Optimized Writes creates larger files automatically (typically around 128 MB).
+14. OPTIMIZE compacts many small files into fewer larger files (up to about 1 GB).
+15. Object Storage + Delta Lake + OPTIMIZE are core components of the Databricks Lakehouse architecture.
+
+------------------------------------
+
+What a storage credential is
+
+A Storage Credential is a Unity Catalog object that stores the authentication information Databricks uses to access cloud storage such as:
+
+Amazon S3
+Azure Data Lake Storage (ADLS Gen2)
+Google Cloud Storage (GCS)
+
+Instead of giving every user or cluster direct access to cloud storage, Databricks stores the access details inside a storage credential and uses it whenever data needs to be read or written.
+
+Main Purpose
+- Secure access to cloud storage
+- Centralized credential management
+- Better governance through Unity Catalog
+- Avoid hardcoding secrets in code
+- Reuse the same credential across multiple storage locations
+
+Example
+
+Step 1: Create Storage Credential
+Step 2: Create External Location
+Step 3: Create Tables
+
+Cloud Storage
+      ↑
+External Location
+      ↑
+Storage Credential
+      ↑
+Unity Catalog
+      ↑
+Databricks User
+
+Benefits
+
+- Improved Security
+- No secrets in notebooks
+- Centralized access management
+- Better governance
+- Reusable credentials
+- Supports Unity Catalog access control
+
+----------------------------------------------------------------
+
+What a volume is and when to use one
+
+A Volume is a Unity Catalog object used to store and manage non-tabular files in Databricks. It provides a secure and governed location in cloud storage for files such as CSVs, JSON files, PDFs, images, videos, logs, checkpoints, JARs, and ML artifacts. Volumes are designed for files, while tables are designed for structured data.
+
+Why Do We Need Volumes?
+
+Before Volumes, files were often stored directly in DBFS or cloud storage locations. Volumes provide:
+
+- Centralized governance
+- Secure access control through Unity Catalog
+- Better organization of files
+- Consistent file paths across workspaces
+
+Main Purpose of a Volume
+
+Volumes are used when you need to store files rather than tables.
+
+Examples:
+
+- CSV files
+- JSON files
+- PDF documents
+- Images
+- Videos
+- Logs
+- Checkpoints
+- JAR files
+- Python wheel files
+
+------------------------------------------------------------------------
+
+What an external location is
+
+An External Location is a Unity Catalog object that connects a cloud storage path (S3, ADLS Gen2, or GCS) with a Storage Credential. It allows Databricks users to securely access data stored in external cloud storage without directly using cloud credentials. An external location combines a storage path and a storage credential into a single securable object.
+
+Databricks needs:
+
+1. Authentication to access the storage.
+2. A defined path that users can securely access.
+
+The Storage Credential provides authentication.
+
+The External Location provides the path.
+
+Cloud Storage
+      ↑
+External Location
+      ↑
+Storage Credential
+      ↑
+Unity Catalog
+      ↑
+    Users
+
+Benefits of External Locations
+
+#Security
+
+Users never directly access cloud credentials.
+
+#Centralized Governance
+
+Access is controlled through Unity Catalog permissions.
+
+#Reusability
+
+Many tables and volumes can use the same external location.
+
+#Simplified Access
+
+Databricks manages access control through Unity Catalog.
+
+An External Location is a Unity Catalog securable object that combines a cloud storage path with a Storage Credential. It enables secure and governed access to data stored in external cloud storage such as S3, ADLS Gen2, or GCS. Storage Credentials define who can access the storage, while External Locations define which storage path can be accessed. External Locations are commonly used when creating external tables, external volumes, and data ingestion pipelines.
+
+------------------------------------------------------
+
+Conceptual, logical and physical model, told apart
+
+A Conceptual Model identifies the business entities and high-level relationships, such as Customer, Order, and Product. A Logical Model adds attributes, keys, and relationships between entities without considering storage details. A Physical Model implements the design in a platform like Databricks using Delta tables, schemas, storage locations, partitions, and file formats.
+
+Data modeling is the process of designing how data is organized and stored for analytics and reporting.
+
+# 1. Conceptual Data Model
+
+The Conceptual Model is the highest-level view of the data.
+
+It focuses on:
+
+- Business requirements
+- Business entities
+- High-level relationships
+
+It does NOT include:
+
+- Tables
+- Columns
+- Data types
+- Storage details
+
+# 2. Logical Data Model
+
+The Logical Model adds more details about the data.
+
+It includes:
+
+- Entities
+- Attributes
+- Relationships
+- Primary Keys
+- Foreign Keys
+
+It still does NOT include:
+
+- Delta Tables
+- Storage paths
+- File formats
+- Partitions
+
+# 3. Physical Data Model
+
+The Physical Model is the actual implementation of the data model.
+
+It includes:
+
+- Catalog
+- Schema
+- Tables
+- Columns
+- Data Types
+- Storage Format
+- Partitions
+- Storage Location
+
+# Key Points
+
+1. Conceptual Model focuses on business entities.
+2. Logical Model focuses on entities, attributes, and relationships.
+3. Physical Model focuses on implementation and storage.
+4. Conceptual = What data is needed?
+5. Logical = How is the data related?
+6. Physical = How is the data stored?
+7. Conceptual models are used by business stakeholders.
+8. Logical models are used by data architects.
+9. Physical models are used by data engineers.
+10. In Databricks, physical models become Delta tables stored in the Lakehouse.
+
+-------------------------------------------------
+
+Create a Delta table with typed columns
+
+One of the first tasks a Data Engineer performs in Databricks is creating tables to store data. Before storing data, we must define the structure of the table, including the name of each column and the type of data it can hold.
+
+When we create a Delta table and explicitly define the data type of every column, we are creating a **Delta Table with Typed Columns**.
+
+A typed column is a column whose data type is explicitly defined.
+
+# Why Do We Need Typed Columns?
+
+Typed columns help Databricks understand:
+
+- What kind of data is stored
+- How the data should be processed
+- How calculations should be performed
+- How data quality should be enforced
+
+Benefits include:
+
+- Schema enforcement
+- Better query performance
+- Improved data quality
+- Easier analytics
+- Reduced data errors
+
+# What Is a Delta Table?
+
+A Delta Table is a table stored using the Delta Lake format.
+
+Databricks automatically chooses the storage location.
+
+# Benefits of Creating Delta Tables with Typed Columns
+
+1. Strong schema definition
+2. Better data quality
+3. Schema enforcement
+4. ACID transactions
+5. Time Travel support
+6. Audit history tracking
+7. Better performance
+8. Easier analytics and reporting
+9. Consistent data modeling
+10. Reliable data engineering pipelines
+
+-------------------------------------------------------------------
+
+Fact versus dimension in a real dataset
+
+Introduction
+
+In data warehousing and analytics, data is typically organized into:
+
+1. **Fact Tables**
+2. **Dimension Tables**
+
+Understanding the difference between them is important because most reporting and analytics solutions in Databricks use a **Star Schema** or **Dimensional Model**.
+
+# What is a Fact Table?
+
+A Fact Table stores measurable business events.
+
+Examples:
+
+- Sales transactions
+- Orders
+- Payments
+- Shipments
+- Clicks
+- Ticket resolutions
+
+Fact tables usually contain:
+
+- Numerical values
+- Metrics
+- Foreign keys to dimensions
+
+# What is a Dimension Table?
+
+A Dimension Table stores descriptive information that gives meaning to facts.
+
+
+# Star Schema in Databricks
+
+A common model used in Databricks is the Star Schema.
+
+                 dim_customer
+                        |
+                        |
+dim_product --- fact_sales --- dim_date
+                        |
+                        |
+                 dim_store
+
+The Fact Table is in the center.
+
+Dimension Tables surround it.
+
+This structure resembles a star.
+
+--------------------------------------------------------------
+
+Pick a sensible type for money, dates and identifiers
+
+When designing tables in Databricks, the most common data modeling mistakes happen with:
+
+-Money values
+-Dates and timestamps
+-Identifiers (IDs)
+
+Choosing the wrong data type can cause data quality issues, calculation errors, and reporting problems later.
+
+A good Data Engineer always selects the data type based on how the data is used, not just how it looks.
+
+For money, I use DECIMAL because it stores values exactly and avoids floating-point rounding errors.
+
+For dates, I use DATE for calendar days, TIMESTAMP for actual events, and TIMESTAMP_NTZ for local wall-clock times.
+
+For identifiers such as customer IDs, account numbers, and phone numbers, I use STRING because they are identifiers rather than quantities and may contain leading zeros or letters.
+
+BIGINT is mainly used for surrogate keys generated by the system.
+
+order_id          → STRING (Business ID)
+customer_id       → STRING (Business ID)
+product_id        → STRING (Business ID)
+
+order_date        → DATE (Calendar Day)
+
+order_created_ts  → TIMESTAMP (Actual Event)
+
+unit_price        → DECIMAL (Money)
+
+total_amount      → DECIMAL (Money)
+
+surrogate_key     → BIGINT (System Key)
+
+-----------------------------------------------------------------------------
+
+14-12-2026
+
+Name the snapshot, time series and inference monitors
+
+In Databricks Lakehouse Monitoring (Data Profiling), there are 3 monitor types:
+
+-Snapshot Monitor
+-Time Series Monitor
+-Inference Monitor
+
+-These monitor types help track data quality, data changes, drift, and model performance over time.
+
+1. Snapshot Monitor
+
+A Snapshot Monitor looks at the entire table as a single snapshot and calculates statistics for the current state of the data. It does not require a timestamp column.
+Snapshot Monitor shows the current health and statistics of an entire table at a specific point in time.
+
+Use Snapshot Monitor for:
+
+-Master tables
+-Customer tables
+-Product tables
+-Employee tables
+-Reference datasets
+
+Basically, tables that do not continuously grow with time.
+
+What does it monitor?
+
+It calculates metrics such as:
+
+-Row count
+-Null count
+-Distinct values
+-Minimum values
+-Maximum values
+-Average values
+-Data distribution
+
+2. Time Series Monitor
+
+A Time Series Monitor analyzes data over time using a timestamp column. It computes metrics for time windows such as daily, hourly, weekly, or monthly periods.
+Time Series Monitor tracks how data quality and distributions change over time.
+
+When to use it?
+
+Use for:
+
+-Transaction data
+-Log data
+-Sensor data
+-Sales data
+-Streaming data
+
+Any data that arrives continuously over time.
+
+What does it monitor?
+
+For each time window it calculates:
+
+-Record count
+-Null percentages
+-Statistical distributions
+-Data quality trends
+-Data drift
+
+3. Inference Monitor
+
+Inference Monitor is designed for Machine Learning models. It monitors model inputs, predictions, drift, and model performance over time.
+
+When to use it?
+
+Use when a model is making predictions such as:
+
+-Fraud detection
+-Customer churn prediction
+-Recommendation systems
+-Credit approval models
+
+Required columns
+
+Typically includes:
+
+-Timestamp
+-Model inputs (features)
+-Prediction column
+-Model ID
+-Optional actual labels (ground truth)
+
+---------------------------------------------------
+
+Row Counts as the First Reconciliation Check
+
+When data is moved from one system to another, the first thing we verify is the row count. This is called the first reconciliation check because it helps confirm that all records were transferred successfully.
+
+What is Reconciliation?
+
+Reconciliation means comparing data between a source and a target system to ensure the data matches.
+
+Example:
+
+Source: Customer table in Database A
+Target: Customer table in Databricks
+
+After loading the data, we compare both tables to make sure nothing is missing or duplicated.
+
+What is a Row Count Check?
+
+A row count check compares the number of rows in the source table and the target table.
+
+Why is Row Count the First Check?
+
+Because it is:
+
+-Simple to perform
+-Fast to execute
+-Gives immediate validation
+-Quickly identifies missing or extra records
+-Works for small and large datasets
+
+Before checking data quality, we first ensure all records arrived.
+
+------------------------------------------------
+
+The six quality dimensions and what each tests
+
+Data quality dimensions help us check whether data is reliable, accurate, and ready for analysis. In Databricks, these checks are typically performed during data ingestion and transformation across Bronze, Silver, and Gold layers.
+
+1. Completeness
+
+Checks whether all required data is present.
+
+Questions Answered
+-Are any records missing?
+-Are required fields empty?
+-Did all expected data arrive?
+
+Missing information can cause:
+
+-Failed reports
+-Incorrect analysis
+-Poor customer communication
+
+2. Accuracy
+
+Checks whether data correctly represents real-world values.
+
+Questions Answered
+-Is the data correct?
+-Does it match the source system?
+-Has data been changed incorrectly?
+
+Why It Matters
+
+-Wrong data leads to wrong business decisions.
+
+3. Consistency
+
+Checks whether data is the same across systems and tables.
+
+Questions Answered
+-Are values consistent everywhere?
+-Do records match between source and target?
+
+Why It Matters
+
+-Different systems should not show different versions of the same data.
+
+4. Validity
+
+Checks whether data follows defined rules and formats.
+
+Questions Answered
+-Is the value in the correct format?
+-Does it obey business rules?
+
+Why It Matters
+
+-Invalid data can break applications and reports.
+
+5. Uniqueness
+
+Checks whether duplicate records exist.
+
+Questions Answered
+-Is each record unique?
+-Are there duplicate IDs?
+
+Why It Matters
+
+Duplicates can:
+
+-Inflate revenue
+-Double-count customers
+-Produce incorrect reports
+
+6. Timeliness
+
+Checks whether data is available when needed and is up to date.
+
+Questions Answered
+-Is today's data loaded?
+-Is the data stale?
+-Was the pipeline delayed?
+
+Why It Matters
+
+-Old data can lead to outdated decisions.
+
+Dimension	Check
+
+Completeness	Null values
+Accuracy	Compare with source
+Consistency	Source vs Target match
+Validity	Format and business rules
+Uniqueness	Duplicate records
+Timeliness	Latest data arrival
+
+---------------------------------------------------------
+
+Warn, Drop, and Fail on a Bad Record in Databricks
+
+When processing data in Databricks, some records may be bad records because they contain invalid data, missing values, or incorrect formats.
+
+Databricks provides three common ways to handle such records:
+
+-Warn
+-Drop
+-Fail
+
+What is a Bad Record?
+
+A bad record is a row that does not meet the expected schema or data quality rules.
+
+Examples:
+
+-Invalid data type
+-Missing required value
+-Wrong date format
+-Corrupted record
+-Duplicate key
+
+1. Warn
+
+Databricks continues processing the data but generates a warning that some records are bad.
+
+When to Use
+-Minor data issues
+-Non-critical pipelines
+-Large datasets where a few bad records are acceptable
+
+Advantage
+-Pipeline does not stop.
+-Data keeps flowing.
+
+Disadvantage
+-Some bad data may go unnoticed if warnings are ignored.
+
+2. Drop
+
+Databricks automatically removes bad records and keeps only valid records.
+
+When to Use
+-Invalid records are not important.
+-Data volume is high.
+-Business allows removal of bad records.
+
+Advantage
+-Clean data reaches downstream systems.
+
+Disadvantage
+-Data loss occurs.
+
+3. Fail
+
+Databricks immediately stops the job when a bad record is found.
+
+When to Use
+-Financial data
+-Healthcare data
+-Regulatory reporting
+-Critical production pipelines
+
+Advantage
+-Prevents incorrect data from entering the system.
+
+Disadvantage
+-Pipeline stops and requires intervention.
+
+Action	Bad Record	              	Pipeline
+Warn	Keep record and log warning	Continues
+Drop	Remove bad record		Continues
+Fail	Stop processing			Fails
+
+------------------------------------------------
+
+What Data Quality Monitoring does [Lakehouse Monitoring]
+
+Data Quality Monitoring is a feature in Databricks that helps us continuously monitor the quality, consistency, and reliability of data stored in tables.
+
+It helps us identify problems such as:
+
+Missing or NULL values
+Unexpected changes in data
+Unusual data distributions
+Incomplete data loads
+Delayed table updates
+Changes in data patterns over time
+
+In Databricks, Lakehouse Monitoring is now called Data Profiling, which is part of the broader Data Quality Monitoring functionality.
+
+Databricks currently provides two major capabilities:
+
+Anomaly Detection: Automatically monitors table freshness and completeness.
+Data Profiling: Analyzes statistical properties, data distributions, and changes over time.
+
+Simple definition
+
+Data Quality Monitoring means:
+
+Checking whether our data remains correct, complete, consistent, and reliable as it moves through a data pipeline.
+
+------------------------------------------------------
+
+Databricks-to-Databricks versus open sharing
+
+1. What is Delta Sharing?
+
+Delta Sharing is a secure data-sharing technology that allows organizations to share data without manually copying or transferring entire datasets.
+
+For example:
+
+Imagine two companies:
+
+Company A: Has employee and sales data.
+Company B: Wants to analyze that data.
+
+Instead of exporting CSV files and sending them to Company B, Company A can share access to its tables using Delta Sharing.
+
+Company B can then read the shared data. Changes to supported shared tables become available without repeatedly sending new files.
+
+2. Types of Delta Sharing
+
+Databricks supports two main sharing approaches:
+
+Databricks-to-Databricks Sharing (D2D)
+Databricks-to-Open Sharing (Open Sharing)
+
+Both use Delta Sharing, but they differ in how recipients authenticate and access the data.
+
+3. Databricks-to-Databricks Sharing (D2D)
+What is D2D sharing?
+
+D2D sharing allows data to be shared between two Unity Catalog-enabled Databricks environments.
+
+Simple meaning:
+
+One Databricks metastore shares data with another Databricks metastore.
+
+Example
+
+Suppose:
+
+Workspace A (Provider)
+
+-Contains employee data.
+-Creates a share.
+-Grants access to Workspace B.
+
+Workspace B (Recipient)
+
+-Receives access to the share.
+-Creates a shared catalog.
+-Queries the employee data.
+-Important characteristics
+-Both environments require Unity Catalog.
+-Databricks manages the secure sharing connection.
+-Authentication uses the recipient metastore's sharing identifier.
+-No credential file is required.
+-Shared data is accessed through Unity Catalog.
+-Data ownership remains with the provider.
+-Recipients get read access to the shared data.
+
+D2D sharing also supports Unity Catalog governance and auditing features.
+
+--------------------------------------------------
+
+Provider and recipient in OpenSharing [Delta Sharing]
+
+Provider: The organization that makes data available for sharing.
+Recipient: The organization or user that receives access to shared data.
+Share: The container holding the data assets being shared.
+CREATE SHARE: Creates a new sharing container.
+ALTER SHARE: Adds or removes supported data assets.
+CREATE RECIPIENT: Registers a data consumer.
+GRANT SELECT ON SHARE: Gives a recipient read access.
+SHOW PROVIDERS: Displays providers visible to the current user.
+SHOW SHARES IN PROVIDER: Displays available shares from a provider.
+CREATE CATALOG USING SHARE: Makes a selected share accessible as a catalog in Databricks.
+
+1. Share
+
+What data is being shared?
+
+Example:
+employee_share
+
+It contains the employee table that you want another organization to access.
+
+2. Provider
+
+Who is providing the data?
+
+Example:
+company_a
+
+Workspace B sees Company A as the provider of the shared data.
+
+3. Recipient
+
+Who receives the data?
+
+Example:
+
+workspace_b_recipient
+
+This object is created in Workspace A to represent the receiving metastore.
+
+Object		Example			Purpose
+Share		employee_share		Identifies the shared data
+Provider	company_a		Identifies the data provider
+Recipient	workspace_b_recipient	Identifies the data consumer
+
+Provider: The person or organization that shares data.
+Recipient: The person or organization that receives shared data.
+Share: A container holding the tables or data that the provider wants to share.
+Workspace A (Provider): Creates a share, adds tables, creates a recipient, and grants access.
+Workspace B (Recipient): Receives access to the shared tables and reads the data.
+CREATE SHARE: Creates a container for sharing data.
+ALTER SHARE: Adds tables to the share.
+CREATE RECIPIENT: Registers the person or organization receiving the data.
+GRANT SELECT: Gives the recipient permission to read shared data.
+SHOW PROVIDERS: Displays available providers that the user has permission to see.
+SHOW SHARES IN PROVIDER: Displays the shares available from a provider.
+CREATE CATALOG USING SHARE: Creates a catalog to access received data in Databricks.
+D2D Sharing: Shares data between two Unity Catalog-enabled Databricks environments.
+Open Sharing: Shares data with external users or platforms that don't require Databricks.
+Data Security: Recipients can read shared tables but cannot modify the provider's original data.
+Data Updates: Changes to shared tables become available to recipients in near real time.
+
+--------------------------------------
+
+Share, copy and federate compared 
+
+In Databricks, Share, Copy, and Federate are three different ways of accessing or transferring data between systems.
+
+The main difference is:
+
+-Share: Give another system access to your data without creating a separate copy.
+-Copy: Move or replicate data from one location into another.
+-Federate: Query data stored in an external system without moving it into Databricks.
+
+Let's understand each concept with simple explanations, practical examples, SQL commands, and comparisons.
+
+1. What is Share in Databricks?
+
+Sharing means allowing another user or organization to access your data without manually copying the entire dataset.
+
+Databricks uses Delta Sharing / OpenSharing to securely share data between organizations.
+
+-The original data remains with the provider.
+-Recipients receive controlled read access.
+-No manual data replication is required.
+-Data can be shared across supported Databricks environments and external platforms.
+-Updates to supported shared tables become available to recipients without repeatedly transferring the entire dataset.
+
+2. What is Copy in Databricks?
+
+Copying means transferring data from a source system or location into a destination table or storage location.
+
+Unlike sharing, copying creates a separate dataset.
+
+Databricks supports copying and ingestion using tools such as:
+
+-COPY INTO
+-Apache Spark
+-Auto Loader
+-Lakeflow Connect
+
+COPY INTO, for example, loads files from cloud storage into Delta tables.
+
+3. What is Federate in Databricks?
+
+Federation means querying data stored in an external system without copying that data into Databricks first.
+
+Databricks provides Lakehouse Federation for this purpose.
+
+-Data remains in the external source.
+-Databricks connects to the external database.
+-Queries retrieve data from the external system.
+-You don't need a separate ingestion pipeline just to query the data.
+-Federated query performance depends partly on the external system and connectivity.
+-Lakehouse Federation provides governed, read-only access through Unity Catalog.
+
+
