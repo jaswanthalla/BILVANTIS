@@ -1138,4 +1138,74 @@ Databricks provides Lakehouse Federation for this purpose.
 -Federated query performance depends partly on the external system and connectivity.
 -Lakehouse Federation provides governed, read-only access through Unity Catalog.
 
+-----------------
+What a clean room solves that a share does not
 
+Understanding the Concept
+
+In Databricks, Delta Sharing and Clean Rooms both support data collaboration, but they solve different problems.
+
+Delta Sharing: Allows organizations to securely share data with other organizations.
+Clean Room: Allows organizations to analyze sensitive data together without giving each other direct access to the underlying data.
+
+The main difference:
+Delta Sharing focuses on providing access to data, while Clean Rooms focus on collaborating without exposing.
+
+Scenario 1: Using Delta Sharing
+
+-Company A shares its customer purchase dataset with Company B.
+-Company B receives access to the shared data.
+-Company B analyzes the information.
+-Company A must decide which data Company B is allowed to access.
+
+Problem:
+
+Company A might not want Company B to directly access its sensitive customer records.
+Although Delta Sharing provides secure access controls, the recipient can query the data it has been granted access to.
+
+Scenario 2: Using a Clean Room
+
+Instead of giving direct access:
+
+-Company A contributes its customer purchase data.
+-Company B contributes its advertising data.
+-Both companies collaborate through a Clean Room.
+-Approved analysis runs inside an isolated environment.
+-The companies can receive permitted analytical results without directly accessing each other's underlying datasets.
+
+------------------------------------
+
+Databricks Marketplace: What It Is and Who Lists on It
+
+1. What Is Databricks Marketplace?
+
+Databricks Marketplace is an online platform where organizations can discover, share, and access data products, AI models, notebooks, applications, and other data-related resources.
+Think of it like an online shopping marketplace, but instead of purchasing physical products, organizations discover and access data and AI resources.
+Databricks Marketplace uses OpenSharing technology to securely exchange data between organizations.
+
+Simple Example
+Suppose you work as a Data Engineer in a retail company.
+
+Your company has:
+
+-Customer purchase information
+-Product details
+-Sales transactions
+
+However, your company wants to analyze how weather conditions affect product sales.
+
+Problem: Your company does not have historical weather data.
+Solution: You can search Databricks Marketplace for a weather dataset provided by another organization.
+Once access is granted, your company can combine that dataset with its own sales data to perform analysis.
+The example illustrates why data marketplaces are useful.
+
+-Databricks Marketplace is a platform where organizations can discover, share, and access data products securely.
+-It allows users to find datasets, AI models, notebooks, applications, and other data resources.
+-Data providers are organizations that publish datasets and other data products on Marketplace.
+-Software vendors list applications and solutions that support data processing and analytics.
+-Technology partners provide tools and integrations that work with Databricks.
+-Data consumers are organizations or users who discover and access these products.
+-Marketplace supports both free and commercial data products.
+-Public listings are discoverable by everyone, while private exchanges restrict discovery to selected members.
+-Marketplace uses OpenSharing technology to support secure data exchange.
+-It helps organizations access external data for analytics, machine learning, and business decisions.
