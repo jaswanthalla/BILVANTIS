@@ -1364,3 +1364,47 @@ Key Points to Remember
 
 In simple words: AI Playground helps you understand how AI models use tools to perform real tasks in Databricks.
 
+----------------------------------------------
+
+Tool calling in plain terms
+
+1. What Is Tool Calling?
+
+Tool calling is the process where an AI model decides to use an external function or tool to complete a task.
+
+In simple words:
+
+-An AI model understands your question.
+-It identifies whether an external tool is needed.
+-It selects the appropriate tool.
+-The tool performs the required operation.
+-The result is returned to the AI model.
+-The model uses the result to generate an answer.
+
+Important: The AI model usually does not execute the function directly. It generates a structured tool request, and the application or agent framework executes the function.
+
+2. Why Do We Need Tool Calling?
+
+AI models are good at understanding language and generating responses.
+
+However, they cannot automatically access every database or external application.
+
+Tool calling helps overcome this limitation.
+
+Main Purposes
+Retrieve data: Get information from databases.
+Execute code: Run Python functions.
+Perform calculations: Calculate totals, averages, or percentages.
+Connect to APIs: Interact with external applications.
+Automate tasks: Perform predefined actions.
+Access business information: Answer questions using organizational data.
+
+Databricks supports agent tools for querying structured data, executing predefined functions, and connecting to external systems.
+
+Tool	Purpose
+-Unity Catalog functions	Execute predefined operations
+-Databricks SQL tools	Query tables and retrieve data
+-Python execution tools	Perform calculations and execute code
+-AI Search	Retrieve information from indexed documents
+-Genie tools	Answer natural-language questions about business data
+-MCP tools	Connect agents to external or Databricks services
