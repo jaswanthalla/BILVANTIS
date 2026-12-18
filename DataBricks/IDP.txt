@@ -1209,3 +1209,57 @@ The example illustrates why data marketplaces are useful.
 -Public listings are discoverable by everyone, while private exchanges restrict discovery to selected members.
 -Marketplace uses OpenSharing technology to support secure data exchange.
 -It helps organizations access external data for analytics, machine learning, and business decisions.
+
+--------------------------------------------------
+
+An agent as a model, tools and a loop
+
+1. What is an AI Agent?
+
+An AI Agent is an intelligent system that uses an AI model, tools, and a repeating process (loop) to understand a user's request, make decisions, perform actions, and provide results.
+
+In simple terms:
+
+AI Agent = Model + Tools + Loop
+Unlike a normal AI model that simply generates a response, an AI agent can also interact with external systems, retrieve information, execute tasks, and use the results to decide what to do next.
+
+The agent can:
+-Understand your question.
+-Determine that sales data is required.
+-Select an appropriate tool to access the data.
+-Execute a SQL query using that tool.
+-Examine the query results.
+-Generate a final answer.
+
+2. The Three Main Components of an AI Agent
+A. Model (The Brain)
+
+The model is responsible for understanding requests, reasoning, and deciding what action should happen next.
+
+It is typically a Large Language Model (LLM).
+
+Examples include:
+
+-GPT models
+-Claude models
+-Llama models
+
+What does the model do?
+-Understands the user's request.
+-Identifies the task.
+-Determines whether a tool is required.
+-Selects an appropriate tool.
+-Interprets the results.
+-Generates a response.
+
+B. Tools (The Hands)
+
+Tools allow an AI agent to interact with external systems and perform actions.
+Without tools, an AI model cannot directly retrieve your private Databricks table data.
+Databricks agents can use tools such as APIs, Model Context Protocol (MCP) servers, and functions that retrieve or modify data.
+
+C. Loop (The Decision-Making Process)
+
+The loop is the mechanism that repeatedly connects the model and tools until the task is completed.
+It is also called the Agent Loop.
+According to Databricks, the agent loop reasons using the model, calls tools, observes their results, and repeats until the agent can respond.
