@@ -1408,3 +1408,5 @@ Tool	Purpose
 -AI Search	Retrieve information from indexed documents
 -Genie tools	Answer natural-language questions about business data
 -MCP tools	Connect agents to external or Databricks services
+
+------------------
