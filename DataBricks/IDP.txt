@@ -1542,3 +1542,95 @@ A commit is the successful recording of a transaction that makes its changes par
 Transaction log: The notebook that records changes.
 Commit: A successfully recorded change in that notebook.
 
+-------------------------------------------------
+
+What Delta Lake adds over plain Parquet
+
+1. First, What Is Parquet?
+
+Apache Parquet is a file format used to store data efficiently.
+It stores data in a column-oriented format instead of a row-oriented format.
+
+What does Parquet provide?
+-Columnar storage: Stores data by columns for efficient analytical queries.
+-Compression: Reduces storage requirements.
+-Efficient reading: Allows query engines to read the columns they need.
+-Schema information: Stores column names and data types.
+
+What is the limitation?
+Parquet is primarily a file format, not a complete transactional table-management system.
+
+For example, imagine:
+-You need to update employee salaries.
+-You need to delete specific records.
+-Multiple jobs are writing data simultaneously.
+-You want to access yesterday's version of the table.
+
+Plain Parquet does not independently provide the transaction-management features needed for these operations.
+This is where Delta Lake becomes useful.
+
+2. What Is Delta Lake?
+Delta Lake is a storage layer that adds reliability and table-management capabilities on top of Parquet files.
+
+Delta Lake still stores actual data in Parquet format.
+But it adds a transaction log that tracks changes to those files.
+Databricks uses Delta Lake as its default table format.
+
+ACID Transactions: Ensures data operations are completed safely without partial updates.
+Transaction Log: Records changes made to a Delta table and maintains table versions.
+Time Travel: Allows you to access previous versions of a table.
+UPDATE, DELETE, MERGE: Supports modifying, deleting, and merging records easily.
+Schema Enforcement: Prevents incompatible data from being written into a table.
+Schema Evolution: Allows you to add or modify columns when requirements change.
+Concurrency Control: Handles multiple jobs reading and writing to the same table safely.
+Batch and Streaming: Supports both batch processing and real-time data processing.
+Data Skipping: Improves query performance by avoiding unnecessary file reads.
+OPTIMIZE: Improves performance by combining small data files into larger files.
+Data Reliability: Helps prevent inconsistent or incomplete table updates.
+Version History: Maintains information about committed changes for tracking and auditing.
+
+-------------------------------------
+
+What is UniForm in Databricks?
+
+UniForm (Universal Format) is a feature in Databricks that allows data stored in Delta Lake tables to be read by other table formats,
+such as Apache Iceberg, without copying or converting the actual data files.
+
+1. Why do we need UniForm?
+
+Imagine you have:
+-Databricks, which uses Delta Lake.
+-Another data processing system that uses Apache Iceberg.
+-Both systems need to access the same data.
+
+Without UniForm:
+-The systems use different table formats.
+-You may need to convert or duplicate data.
+-This increases storage and data management work.
+
+With UniForm:
+-Both systems can access the same data files.
+-No need to maintain separate copies.
+-Different processing engines can work with the same dataset.
+
+2. How does UniForm work?
+
+UniForm works by generating metadata for different table formats.
+
+-Data is stored in a Delta Lake table.
+-UniForm automatically generates Apache Iceberg metadata.
+-The original Parquet data files remain unchanged.
+-Delta Lake and Iceberg clients can read the same underlying data.
+
+Main benefits of UniForm
+-Data compatibility: Allows Delta Lake data to be accessed by Iceberg-compatible clients.
+-No data duplication: Uses a single copy of the underlying data files.
+-Less conversion work: Avoids rewriting Parquet files into another table format.
+-Easier data sharing: Helps different data processing systems access the same dataset.
+-Automatic metadata generation: Databricks generates the required Iceberg metadata.
+
+UniForm stands for Universal Format.
+-It helps different table formats work with the same data.
+-It generates additional metadata rather than copying data.
+-It is useful when multiple data processing systems need access to the same tables.
+-Iceberg metadata generation happens asynchronously, so changes may not become visible to Iceberg clients immediately.
