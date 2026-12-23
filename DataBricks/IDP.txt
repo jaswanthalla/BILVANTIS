@@ -1410,3 +1410,91 @@ Tool	Purpose
 -MCP tools	Connect agents to external or Databricks services
 
 ------------------
+
+1. What Is MLflow ResponsesAgent?
+
+MLflow ResponsesAgent is a standard interface used to build, manage, and deploy AI agents.
+
+It provides a common structure for how AI agents:
+
+-Receive user requests.
+-Return responses.
+-Communicate with tools.
+-Stream their outputs.
+-Integrate with MLflow and Databricks.
+
+The important point is that you can build an agent using different frameworks while maintaining a consistent input and output format.
+
+2. Why Do We Need ResponsesAgent?
+
+Imagine you develop an AI agent that answers questions about customer orders.
+
+A user asks:
+
+What is the delivery status of order 101?
+
+Your agent might:
+
+-Receive the question.
+-Understand that the user wants delivery information.
+-Call a tool to retrieve the order details.
+-Read the tool's result.
+-Generate an answer.
+
+Without a common interface, different agent frameworks may use different request and response structures.
+
+ResponsesAgent helps standardize these interactions.
+
+It also provides compatibility with MLflow logging, tracing, model serving, and applications using the OpenAI Responses API format.
+
+3. What Exactly Does ResponsesAgent Standardize?
+
+There are six important areas.
+
+A. Standardized Input Format
+
+Every agent needs to receive user requests.
+ResponsesAgent provides a standard request structure using ResponsesAgentRequest.
+
+Explanation
+Field	        Purpose
+input	        Contains the conversation input
+role	        Identifies who sent the message
+content	      Contains the message
+
+This means different agents can receive requests through the same interface.
+The request can also include optional contextual information, such as conversation and user identifiers.
+
+B. Standardized Output Format
+
+After receiving a request, the agent generates a response.
+ResponsesAgent uses ResponsesAgentResponse to represent the result.
+
+Explanation
+-ResponsesAgentResponse() creates the standardized response.
+-output contains the agent's output items.
+-create_text_output_item() creates a text response.
+
+The output can also include tool calls and tool results, rather than only the final answer.
+
+Purpose: Applications can process the output using a consistent structure.
+
+C. Standardized Tool Calling
+
+This is especially important for AI agents.
+
+An agent does not always have the answer directly.
+Sometimes it must use external tools.
+
+ResponsesAgent supports standard output items for tool calls and their results.
+This makes it possible to represent intermediate tool interactions along with the final answer.
+
+Important: ResponsesAgent doesn't automatically decide which tool to call. Your agent's logic or framework handles that decision.
+ResponsesAgent standardizes how those interactions are represented.
+
+D. Standardized Streaming Responses
+
+Normally, an agent can generate a complete answer before returning it.
+But sometimes we want to display the response gradually.
+
+This is called streaming.
