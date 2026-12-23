@@ -1411,6 +1411,8 @@ Tool	Purpose
 
 ------------------
 
+What the MLflow ResponsesAgent interface standardises
+
 1. What Is MLflow ResponsesAgent?
 
 MLflow ResponsesAgent is a standard interface used to build, manage, and deploy AI agents.
@@ -1498,3 +1500,45 @@ Normally, an agent can generate a complete answer before returning it.
 But sometimes we want to display the response gradually.
 
 This is called streaming.
+
+-----------------------------------------------
+
+ The transaction log and what a commit is
+
+ 1. What is a Transaction Log?
+
+A transaction log is a record of all changes made to a Delta table.
+
+Imagine you have a Delta table called employees.
+
+You perform different operations:
+-Insert new employees.
+-Update employee salaries.
+-Delete employee records.
+
+Delta Lake keeps track of these changes using a transaction log.
+The transaction log helps Delta Lake determine which data files belong to the current table version.
+
+What happened internally?
+
+-Delta Lake writes the new data.
+-It records the change in its transaction log.
+-It creates a new table version.
+-The newly committed data becomes visible to readers.
+
+Simple meaning: A transaction log maintains the history needed to track changes made to a Delta table.
+
+2. Where is the Transaction Log stored?
+For a conventional Delta table, the transaction log is stored in a directory
+
+_delta_log directory:
+-Contains transaction log information.
+-Tracks changes to the table.
+-Helps Delta Lake determine the table's valid data files.
+
+3. What is a Commit?
+A commit is the successful recording of a transaction that makes its changes part of a new Delta table version.
+
+Transaction log: The notebook that records changes.
+Commit: A successfully recorded change in that notebook.
+
