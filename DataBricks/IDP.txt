@@ -1634,3 +1634,135 @@ UniForm stands for Universal Format.
 -It generates additional metadata rather than copying data.
 -It is useful when multiple data processing systems need access to the same tables.
 -Iceberg metadata generation happens asynchronously, so changes may not become visible to Iceberg clients immediately.
+
+------------------------------------------------------
+
+Classic vs Serverless Compute on a Bill in Databricks
+
+In Databricks, Classic Compute and Serverless Compute are two ways to run notebooks, SQL queries, and data pipelines.
+The main difference is who manages the computing resources and how you are charged for them.
+
+1. What is Classic Compute?
+
+Classic Compute means you create and manage the compute cluster yourself.
+-You select the cluster size.
+-You choose the virtual machines (VMs).
+-You configure and start the cluster.
+-You are responsible for stopping the cluster when it is no longer needed.
+-The computing resources run in your cloud account, such as AWS or Azure.
+
+How does billing work?
+
+Classic Compute generally involves two main charges:
+
+-Cloud provider cost: The cost of virtual machines running in AWS, Azure, or Google Cloud.
+-Databricks cost: The cost of using Databricks processing capabilities, measured in DBUs.
+
+2. What is Serverless Compute?
+
+Serverless Compute means Databricks automatically creates and manages the computing resources for you.
+-You do not need to create a cluster manually.
+-Databricks automatically allocates computing resources.
+-Resources scale according to workload requirements.
+-Databricks manages the underlying infrastructure.
+-It helps reduce unnecessary idle compute time.
+-How does billing work?
+
+With Serverless Compute:
+-Databricks manages the computing infrastructure.
+-You are charged for serverless compute usage.
+-Infrastructure costs are included in the serverless compute pricing rather than appearing as separate VMs in your cloud account.
+
+3. Classic vs Serverless Compute: Key Differences
+
+Feature	              Classic Compute	                        Serverless Compute
+
+Cluster creation	    User creates cluster	                  Databricks manages automatically
+Infrastructure	      Runs in your cloud account	            Managed by Databricks
+Billing	              Databricks + cloud infrastructure costs	Serverless usage billed by Databricks
+Scaling	              User configures autoscaling	            Automatically managed
+Maintenance	          User manages configurations	            Databricks handles infrastructure
+Idle resources	      Can generate additional costs	          Designed to minimize idle time
+Control	              More configuration options	            Less infrastructure configuration
+
+4. DBU stands for Databricks Unit.
+
+It is a standardized unit used to measure processing usage in Databricks.
+
+Your Databricks charges depend on factors such as:
+
+The type of compute used.
+How many DBUs are consumed.
+The applicable DBU price.
+
+A simplified formula is:
+
+Databricks cost = DBUs consumed × Price per DBU
+
+Remember that Classic Compute also has associated cloud infrastructure costs.
+
+5. How Can You Check Compute Usage on a Bill?
+
+Databricks provides a billing system table:
+
+system.billing.usage
+
+You can use it to check:
+-Which compute resources consumed DBUs.
+-How many DBUs were consumed.
+-Which Databricks product generated the usage.
+-When the usage occurred.
+
+----------------------------------------------
+
+Cloud VM Cost, Storage Cost vs DBU Cost in Databricks
+
+When you use Databricks for data engineering, you pay for different resources.
+
+The three important costs are:
+-Cloud VM Cost: Money paid for computing machines.
+-Storage Cost: Money paid for storing data.
+-DBU Cost: Money paid for using Databricks processing capabilities.
+
+Understanding these costs helps you identify where money is spent and how to reduce unnecessary expenses.
+
+1. What is Cloud VM Cost?
+
+VM stands for Virtual Machine.
+
+A virtual machine is a computer running in the cloud.
+
+In Databricks, VMs provide the computing power needed to execute SQL queries, PySpark transformations, and data pipelines.
+
+Purpose
+Provides CPU and memory for processing data.
+Executes notebooks and ETL workloads.
+Runs Spark drivers and workers.
+
+2. What is Cloud Storage Cost?
+
+Cloud storage is used to save your data permanently.
+
+For example:
+
+AWS S3
+Azure Data Lake Storage
+Google Cloud Storage
+
+Purpose
+-Stores raw data.
+-Stores processed Delta tables.
+-Stores files such as CSV, JSON, and Parquet.
+-Keeps data available even when the compute cluster is stopped.
+
+3. What is DBU Cost?
+
+DBU stands for Databricks Unit.
+A DBU is a unit used to measure Databricks processing consumption.
+
+Purpose
+-Measures Databricks compute usage.
+-Helps calculate the cost of running workloads.
+-Allows you to monitor processing expenses.
+
+DBU pricing varies depending on the workload and compute type.
